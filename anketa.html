@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Анкета «Мой образ жизни» — Занятие 1</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; background: white; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; padding: 40px 30px; text-align: center; }
+        .header h1 { font-size: 28px; margin-bottom: 10px; }
+        .header p { font-size: 16px; opacity: 0.9; }
+        .badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 5px 15px; border-radius: 20px; font-size: 14px; margin-top: 10px; }
+        .content { padding: 40px 30px; }
+        .intro-section { text-align: center; padding: 30px 20px; }
+        .intro-section h2 { color: #333; margin-bottom: 15px; font-size: 22px; }
+        .intro-section p { color: #666; line-height: 1.7; margin-bottom: 25px; font-size: 16px; }
+        .info-box { background: #f0fff4; border-left: 4px solid #38ef7d; padding: 20px; border-radius: 8px; margin-bottom: 25px; text-align: left; }
+        .info-box h4 { color: #11998e; margin-bottom: 10px; }
+        .info-box ul { margin-left: 20px; color: #555; line-height: 1.8; }
+        .btn { display: inline-block; padding: 15px 40px; background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; border: none; border-radius: 50px; font-size: 18px; cursor: pointer; transition: transform 0.3s, box-shadow 0.3s; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(17, 153, 142, 0.4); }
+        .progress-bar { width: 100%; height: 8px; background: #e0e0e0; border-radius: 4px; margin-bottom: 30px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); border-radius: 4px; transition: width 0.5s ease; }
+        .question-card { display: none; animation: fadeIn 0.5s ease; }
+        .question-card.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .question-number { color: #11998e; font-weight: bold; font-size: 14px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+        .question-text { font-size: 19px; color: #333; margin-bottom: 25px; line-height: 1.5; font-weight: 500; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option { padding: 16px 20px; border: 2px solid #e0e0e0; border-radius: 12px; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 12px; background: #fafafa; }
+        .option:hover { border-color: #38ef7d; background: #f0fff4; transform: translateX(5px); }
+        .option.selected { border-color: #11998e; background: #e8f5e9; }
+        .option-circle { width: 28px; height: 28px; border-radius: 50%; border: 3px solid #ddd; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.3s; }
+        .option.selected .option-circle { border-color: #11998e; background: #11998e; }
+        .option.selected .option-circle::after { content: '✓'; color: white; font-size: 14px; font-weight: bold; }
+        .option-text { font-size: 16px; color: #444; }
+        .nav-buttons { display: flex; justify-content: space-between; margin-top: 30px; gap: 15px; }
+        .nav-btn { padding: 12px 30px; border: 2px solid #11998e; background: white; color: #11998e; border-radius: 50px; cursor: pointer; font-size: 16px; transition: all 0.3s; }
+        .nav-btn:hover { background: #11998e; color: white; }
+        .nav-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .nav-btn.submit { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; border: none; }
+        .results-section { display: none; padding: 30px 20px; }
+        .results-section.active { display: block; animation: fadeIn 0.5s ease; }
+        .profile-card { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; padding: 30px; border-radius: 15px; margin-bottom: 30px; text-align: center; }
+        .profile-card h2 { font-size: 26px; margin-bottom: 10px; }
+        .profile-card p { font-size: 16px; opacity: 0.9; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 30px 0; }
+        .stat-card { background: #f8fff8; padding: 25px; border-radius: 12px; border-left: 4px solid #11998e; text-align: center; }
+        .stat-icon { font-size: 36px; margin-bottom: 10px; }
+        .stat-label { font-size: 14px; color: #666; margin-bottom: 8px; }
+        .stat-value { font-size: 28px; font-weight: bold; color: #11998e; }
+        .stat-bar { width: 100%; height: 6px; background: #e0e0e0; border-radius: 3px; margin-top: 10px; overflow: hidden; }
+        .stat-bar-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+        .recommendations { background: #fff8f0; border-left: 4px solid #ff9800; padding: 25px; border-radius: 12px; margin: 25px 0; }
+        .recommendations h3 { color: #e65100; margin-bottom: 15px; font-size: 20px; }
+        .recommendations ul { margin-left: 20px; color: #555; line-height: 1.8; }
+        .recommendations li { margin-bottom: 8px; }
+        .section-block { background: #f8f9ff; padding: 25px; border-radius: 12px; margin-bottom: 20px; }
+        .section-block h3 { color: #333; margin-bottom: 15px; font-size: 20px; }
+        .risk-indicator { display: inline-block; padding: 5px 15px; border-radius: 20px; font-size: 14px; font-weight: bold; margin-top: 10px; }
+        .risk-low { background: #c8e6c9; color: #2e7d32; }
+        .risk-medium { background: #fff3e0; color: #ef6c00; }
+        .risk-high { background: #ffcdd2; color: #c62828; }
+        .hidden { display: none !important; }
+        .print-btn { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 12px 30px; border-radius: 50px; cursor: pointer; font-size: 16px; margin-top: 20px; }
+        .print-btn:hover { opacity: 0.9; }
+        @media print { body { background: white; } .container { box-shadow: none; } .nav-buttons, .print-btn { display: none; } }
+        @media (max-width: 600px) { .header h1 { font-size: 22px; } .question-text { font-size: 17px; } .stats-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Анкета «Мой образ жизни»</h1>
+            <p>Стартовое анкетирование для программы «Здоровый выбор»</p>
+            <div class="badge">Занятие 1 | Модуль 1</div>
+        </div>
+        <div class="content">
+            <div id="intro" class="intro-section">
+                <h2>Добро пожаловать!</h2>
+                <p>Эта анкета поможет тебе понять, как ты относишься к своему здоровью, и выявить зоны для развития. Отвечай честно — нет правильных или неправильных ответов, есть только твоя реальность.</p>
+                <div class="info-box">
+                    <h4>📊 Что оценивает анкета:</h4>
+                    <ul>
+                        <li><strong>Физическое здоровье</strong> — питание, сон, физическая активность</li>
+                        <li><strong>Психическое благополучие</strong> — стресс, эмоции, отношения</li>
+                        <li><strong>Отношение к вредным привычкам</strong> — знания, убеждения, готовность отказать</li>
+                        <li><strong>Социальная среда</strong> — влияние компании, семьи, школы</li>
+                        <li><strong>Здоровые практики</strong> — гигиена, профилактика, самоконтроль</li>
+                    </ul>
+                </div>
+                <p style="color: #11998e; font-weight: 500;">Время заполнения: 10–15 минут | Вопросов: 25</p>
+                <button class="btn" onclick="startSurvey()">Начать анкетирование</button>
+            </div>
+            <div id="survey" class="hidden">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress" style="width: 0%"></div>
+                </div>
+                <div id="question-container"></div>
+                <div class="nav-buttons">
+                    <button class="nav-btn" id="prevBtn" onclick="prevQuestion()" disabled>← Назад</button>
+                    <button class="nav-btn submit" id="nextBtn" onclick="nextQuestion()" disabled>Далее →</button>
+                </div>
+            </div>
+            <div id="results" class="results-section">
+                <div class="profile-card">
+                    <h2 id="profileTitle">Профиль здоровья</h2>
+                    <p id="profileDesc">Описание профиля</p>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">🏃</div>
+                        <div class="stat-label">Физическое здоровье</div>
+                        <div class="stat-value" id="scorePhysical">0%</div>
+                        <div class="stat-bar"><div class="stat-bar-fill" id="barPhysical" style="width:0%; background: linear-gradient(90deg, #11998e, #38ef7d);"></div></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🧠</div>
+                        <div class="stat-label">Психическое благополучие</div>
+                        <div class="stat-value" id="scoreMental">0%</div>
+                        <div class="stat-bar"><div class="stat-bar-fill" id="barMental" style="width:0%; background: linear-gradient(90deg, #667eea, #764ba2);"></div></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🚭</div>
+                        <div class="stat-label">Защита от вредных привычек</div>
+                        <div class="stat-value" id="scoreHabits">0%</div>
+                        <div class="stat-bar"><div class="stat-bar-fill" id="barHabits" style="width:0%; background: linear-gradient(90deg, #f093fb, #f5576c);"></div></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-label">Социальная среда</div>
+                        <div class="stat-value" id="scoreSocial">0%</div>
+                        <div class="stat-bar"><div class="stat-bar-fill" id="barSocial" style="width:0%; background: linear-gradient(90deg, #4facfe, #00f2fe);"></div></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💪</div>
+                        <div class="stat-label">Здоровые практики</div>
+                        <div class="stat-value" id="scorePractices">0%</div>
+                        <div class="stat-bar"><div class="stat-bar-fill" id="barPractices" style="width:0%; background: linear-gradient(90deg, #43e97b, #38f9d7);"></div></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-label">Общий индекс здоровья</div>
+                        <div class="stat-value" id="scoreTotal">0%</div>
+                        <div class="stat-bar"><div class="stat-bar-fill" id="barTotal" style="width:0%; background: linear-gradient(90deg, #fa709a, #fee140);"></div></div>
+                    </div>
+                </div>
+                <div class="recommendations" id="recommendations">
+                    <h3>🎯 Персональные рекомендации</h3>
+                    <ul id="recList"></ul>
+                </div>
+                <div class="section-block">
+                    <h3>📋 Детальный разбор по разделам</h3>
+                    <div id="detailedReview"></div>
+                </div>
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="print-btn" onclick="window.print()">🖨️ Распечатать результаты</button>
+                    <button class="btn" onclick="restartSurvey()" style="margin-left: 15px;">Пройти ещё раз</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { question: "Сколько часов в сутки ты обычно спишь?", sub: "Физическое здоровье", options: ["Менее 6 часов", "6–7 часов", "7–9 часов", "Более 9 часов"], scores: [1, 2, 4, 2], category: "physical" },
+            { question: "Как часто ты занимаешься физической активностью (спорт, танцы, велосипед, активные игры)?", sub: "Физическое здоровье", options: ["Никогда или почти никогда", "1–2 раза в месяц", "1–2 раза в неделю", "3 и более раз в неделю"], scores: [1, 2, 3, 4], category: "physical" },
+            { question: "Как ты оцениваешь свою привычку питания?", sub: "Физическое здоровье", options: ["Ем что попало / часто фастфуд / пропускаю приёмы пищи", "Иногда стараюсь есть полезно, но часто срываюсь", "Стараюсь соблюдать режим и разнообразие", "Слежу за питанием осознанно: баланс БЖУ, овощи, вода"], scores: [1, 2, 3, 4], category: "physical" },
+            { question: "Сколько стаканов воды (≈250 мл) ты пьёшь в день?", sub: "Физическое здоровье", options: ["1–2 или меньше", "3–4", "5–6", "7 и более"], scores: [1, 2, 3, 4], category: "physical" },
+            { question: "Как часто в последний месяц ты чувствовал(а) усталость, слабость или головные боли?", sub: "Физическое здоровье", options: ["Почти каждый день", "2–3 раза в неделю", "Раз в неделю или реже", "Почти никогда"], scores: [1, 2, 3, 4], category: "physical" },
+            { question: "Как ты обычно справляешься со стрессом?", sub: "Психическое благополучие", options: ["Закрываюсь в себе, ничего не делаю", "Ищу отвлечение (игры, еда, соцсети)", "Общаюсь с близкими, пишу, гуляю", "Использую осознанные техники: дыхание, спорт, планирование"], scores: [1, 2, 3, 4], category: "mental" },
+            { question: "Как часто ты испытываешь тревогу или беспокойство без явной причины?", sub: "Психическое благополучие", options: ["Почти каждый день", "Несколько раз в неделю", "Раз в неделю или реже", "Почти никогда"], scores: [1, 2, 3, 4], category: "mental" },
+            { question: "Насколько ты доволен(на) своей жизнью в целом?", sub: "Психическое благополучие", options: ["Совсем не доволен(на)", "Скорее недоволен(на)", "В целом доволен(на)", "Очень доволен(на), чувствую смысл"], scores: [1, 2, 3, 4], category: "mental" },
+            { question: "Есть ли у тебя человек, с которым можно поговорить о переживаниях?", sub: "Психическое благополучие", options: ["Нет такого человека", "Есть, но редко обращаюсь", "Есть, иногда говорю", "Да, регулярно делюсь чувствами"], scores: [1, 2, 3, 4], category: "mental" },
+            { question: "Как ты относишься к своему телу и внешности?", sub: "Психическое благополучие", options: ["Сильно недоволен(на), избегаю зеркал", "Есть много недостатков, комплексую", "В целом принимаю, но есть нюансы", "Принимаю и ценю своё тело"], scores: [1, 2, 3, 4], category: "mental" },
+            { question: "Как ты относишься к курению?", sub: "Защита от вредных привычек", options: ["Курю или не вижу в этом проблемы", "Отношусь нейтрально, «не моё дело»", "Не курю и не планирую, но не осуждаю", "Осознанно против, знаю риски, не курю"], scores: [1, 2, 3, 4], category: "habits" },
+            { question: "Что бы ты сделал(а), если лучший друг предложил попробовать сигарету?", sub: "Защита от вредных привычек", options: ["Согласился(ась) бы, чтобы не выглядеть «белой вороной»", "Не знаю, зависит от ситуации", "Отказался(ась) бы, но мне было бы неловко", "Спокойно отказал(а) бы, не чувствуя давления"], scores: [1, 2, 3, 4], category: "habits" },
+            { question: "Как ты оцениваешь свои знания о вреде алкоголя, табака и наркотиков?", sub: "Защита от вредных привычек", options: ["Почти ничего не знаю", "Знаю общие фразы («вредно для здоровья»)", "Знаю конкретные риски для организма", "Глубоко разбираюсь: нейробиология, зависимость, статистика"], scores: [1, 2, 3, 4], category: "habits" },
+            { question: "Есть ли в твоей компании друзей, которые курят или употребляют алкоголь?", sub: "Защита от вредных привычек", options: ["Да, большинство", "Некоторые", "Один-два человека", "Нет, мои друзья ведут здоровый образ жизни"], scores: [1, 2, 3, 4], category: "habits" },
+            { question: "Насколько ты уверен(а), что сможешь отказать, если тебя будут уговаривать?", sub: "Защита от вредных привычек", options: ["Совсем не уверен(а)", "Скорее не уверен(а)", "Скорее уверен(а)", "Полностью уверен(а), есть стратегии"], scores: [1, 2, 3, 4], category: "habits" },
+            { question: "Как часто твои родители говорят с тобой о вреде вредных привычек?", sub: "Социальная среда", options: ["Никогда или почти никогда", "Редко, в форме запрета", "Иногда, обсуждаем", "Регулярно, открытый диалог"], scores: [1, 2, 3, 4], category: "social" },
+            { question: "Чувствуешь ли ты давление со стороны сверстников «быть как все»?", sub: "Социальная среда", options: ["Постоянно, это мой главный стресс", "Часто, сложно противостоять", "Иногда, но я справляюсь", "Почти никогда, я сам(а) определяю свои ценности"], scores: [1, 2, 3, 4], category: "social" },
+            { question: "Есть ли в твоей школе мероприятия, посвящённые здоровому образу жизни?", sub: "Социальная среда", options: ["Нет ничего подобного", "Бывают формальные лекции", "Проводятся мероприятия, но я редко участвую", "Активно участвую, школа поддерживает ЗОЖ"], scores: [1, 2, 3, 4], category: "social" },
+            { question: "Как ты оцениваешь отношения с учителями?", sub: "Социальная среда", options: ["Враждебные, нет доверия", "Формальные, нейтральные", "Хорошие, есть уважение", "Доверительные, могу обратиться за помощью"], scores: [1, 2, 3, 4], category: "social" },
+            { question: "В твоей семье кто-то курит или употребляет алкоголь?", sub: "Социальная среда", options: ["Да, и это воспринимается как норма", "Да, но я знаю, что это вредно", "Редко / по праздникам", "Нет, в семье ведут здоровый образ жизни"], scores: [1, 2, 3, 4], category: "social" },
+            { question: "Как часто ты моешь руки и следишь за личной гигиеной?", sub: "Здоровые практики", options: ["Редко, только когда видно грязь", "Когда вспомню", "Регулярно, по необходимости", "Системно: утро, перед едой, после улицы"], scores: [1, 2, 3, 4], category: "practices" },
+            { question: "Следишь ли ты за режимом работы с гаджетами (перерывы, освещение, осанка)?", sub: "Здоровые практики", options: ["Нет, сижу сколько хочу", "Иногда вспоминаю", "Стараюсь соблюдать перерывы", "Да, использую правило 20-20-20, контролирую время"], scores: [1, 2, 3, 4], category: "practices" },
+            { question: "Делаешь ли ты что-то для профилактики простуд и инфекций?", sub: "Здоровые практики", options: ["Ничего не делаю", "Пью витамины время от времени", "Закаливаюсь, соблюдаю режим", "Комплекс: закаливание, питание, вакцинация, гигиена"], scores: [1, 2, 3, 4], category: "practices" },
+            { question: "Как часто ты проводишь время на свежем воздухе?", sub: "Здоровые практики", options: ["Почти никогда (только дорога в школу)", "Редко, когда заставят", "Пару раз в неделю", "Ежедневно, минимум 1 час"], scores: [1, 2, 3, 4], category: "practices" },
+            { question: "Ведёшь ли ты какой-либо учёт своего здоровья (сон, настроение, активность)?", sub: "Здоровые практики", options: ["Нет, не вижу смысла", "Иногда замечаю, что плохо себя чувствую", "Приблизительно отслеживаю", "Да, веду дневник/приложение, анализирую"], scores: [1, 2, 3, 4], category: "practices" }
+        ];
+
+        let currentQuestion = 0;
+        let answers = new Array(questions.length).fill(null);
+
+        function startSurvey() {
+            document.getElementById('intro').classList.add('hidden');
+            document.getElementById('survey').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestion];
+            const container = document.getElementById('question-container');
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+            
+            let html = `<div class="question-card active"><div class="question-number">Вопрос ${currentQuestion + 1} из ${questions.length} — ${q.sub}</div><div class="question-text">${q.question}</div><div class="options">`;
+            
+            q.options.forEach((opt, idx) => {
+                const selected = answers[currentQuestion] === idx ? 'selected' : '';
+                html += `<div class="option ${selected}" onclick="selectOption(${idx})"><div class="option-circle"></div><div class="option-text">${opt}</div></div>`;
+            });
+            
+            html += '</div></div>';
+            container.innerHTML = html;
+            
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            
+            if (answers[currentQuestion] !== null) {
+                document.getElementById('nextBtn').disabled = false;
+                document.getElementById('nextBtn').textContent = currentQuestion === questions.length - 1 ? 'Завершить ✓' : 'Далее →';
+            } else {
+                document.getElementById('nextBtn').disabled = true;
+            }
+        }
+
+        function selectOption(index) {
+            answers[currentQuestion] = index;
+            document.querySelectorAll('.option').forEach((opt, idx) => {
+                opt.classList.toggle('selected', idx === index);
+            });
+            document.getElementById('nextBtn').disabled = false;
+            if (currentQuestion === questions.length - 1) {
+                document.getElementById('nextBtn').textContent = 'Завершить ✓';
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('survey').classList.add('hidden');
+            document.getElementById('results').classList.add('active');
+            
+            const categories = {
+                physical: { total: 0, max: 0, count: 0 },
+                mental: { total: 0, max: 0, count: 0 },
+                habits: { total: 0, max: 0, count: 0 },
+                social: { total: 0, max: 0, count: 0 },
+                practices: { total: 0, max: 0, count: 0 }
+            };
+            
+            let grandTotal = 0, grandMax = 0;
+            
+            questions.forEach((q, idx) => {
+                const score = q.scores[answers[idx]];
+                const maxScore = Math.max(...q.scores);
+                categories[q.category].total += score;
+                categories[q.category].max += maxScore;
+                categories[q.category].count++;
+                grandTotal += score;
+                grandMax += maxScore;
+            });
+            
+            const physicalPct = Math.round((categories.physical.total / categories.physical.max) * 100);
+            const mentalPct = Math.round((categories.mental.total / categories.mental.max) * 100);
+            const habitsPct = Math.round((categories.habits.total / categories.habits.max) * 100);
+            const socialPct = Math.round((categories.social.total / categories.social.max) * 100);
+            const practicesPct = Math.round((categories.practices.total / categories.practices.max) * 100);
+            const totalPct = Math.round((grandTotal / grandMax) * 100);
+            
+            document.getElementById('scorePhysical').textContent = physicalPct + '%';
+            document.getElementById('barPhysical').style.width = physicalPct + '%';
+            document.getElementById('scoreMental').textContent = mentalPct + '%';
+            document.getElementById('barMental').style.width = mentalPct + '%';
+            document.getElementById('scoreHabits').textContent = habitsPct + '%';
+            document.getElementById('barHabits').style.width = habitsPct + '%';
+            document.getElementById('scoreSocial').textContent = socialPct + '%';
+            document.getElementById('barSocial').style.width = socialPct + '%';
+            document.getElementById('scorePractices').textContent = practicesPct + '%';
+            document.getElementById('barPractices').style.width = practicesPct + '%';
+            document.getElementById('scoreTotal').textContent = totalPct + '%';
+            document.getElementById('barTotal').style.width = totalPct + '%';
+            
+            let title, desc;
+            if (totalPct >= 85) { title = '🌟 Здоровье-амбассадор'; desc = 'Ты осознанно подходишь к своему здоровью и являешься примером для окружающих. Твоя задача — поддерживать уровень и вдохновлять других.'; }
+            else if (totalPct >= 70) { title = '💪 Здоровый оптимист'; desc = 'У тебя хорошая база знаний и практик. Небольшие корректировки в слабых зонах выведут тебя на новый уровень.'; }
+            else if (totalPct >= 50) { title = '🌱 Искатель баланса'; desc = 'Ты на пути к здоровому образу жизни, но есть области, требующие внимания. Программа «Здоровый выбор» поможет систематизировать знания и навыки.'; }
+            else { title = '⚠️ Зона роста'; desc = 'Твои текущие привычки и среда создают повышенные риски. Это не приговор — это точка старта. Программа даст тебе конкретные инструменты для изменений.'; }
+            
+            document.getElementById('profileTitle').textContent = title;
+            document.getElementById('profileDesc').textContent = desc;
+            
+            const recs = [];
+            if (physicalPct < 60) recs.push('🛌 <strong>Физическое здоровье:</strong> начни с простого — ложись спать в одно время, добавь 15-минутную прогулку после школы, пей стакан воды сразу после пробуждения.');
+            if (mentalPct < 60) recs.push('🧘 <strong>Психическое благополучие:</strong> попробуй технику «5-4-3-2-1» для снижения тревоги. Найди 1 человека, с которым можно говорить о чувствах.');
+            if (habitsPct < 60) recs.push('🛡️ <strong>Защита от привычек:</strong> изучи технику «broken record» (битая пластинка) для отказа. Составь список 5 альтернативных способов провести время с друзьями.');
+            if (socialPct < 60) recs.push('👥 <strong>Социальная среда:</strong> поговори с родителями о вреде привычек не в форме конфликта, а как исследователь. Найди здоровые сообщества в школе (спорт, творчество).');
+            if (practicesPct < 60) recs.push('📋 <strong>Здоровые практики:</strong> установи напоминание на телефоне о перерывах от экрана. Попробуй неделю отслеживать сон в простом дневнике.');
+            if (recs.length === 0) {
+                recs.push('🎉 <strong>Поздравляем!</strong> Твой профиль сбалансирован. Рекомендуем стать «Амбассадором здоровья» и помогать другим ученикам через программу.');
+                recs.push('💡 <strong>Для развития:</strong> попробуй освоить новый вид активности (скалолазание, йога, плавание) и делись опытом в школьном блоге.');
+            }
+            
+            document.getElementById('recList').innerHTML = recs.map(r => `<li>${r}</li>`).join('');
+            
+            const categoryNames = {
+                physical: 'Физическое здоровье', mental: 'Психическое благополучие',
+                habits: 'Защита от вредных привычек', social: 'Социальная среда', practices: 'Здоровые практики'
+            };
+            
+            let detailedHtml = '';
+            for (const [cat, data] of Object.entries(categories)) {
+                const pct = Math.round((data.total / data.max) * 100);
+                let riskClass, riskText;
+                if (pct >= 75) { riskClass = 'risk-low'; riskText = 'Низкий риск'; }
+                else if (pct >= 50) { riskClass = 'risk-medium'; riskText = 'Средний риск'; }
+                else { riskClass = 'risk-high'; riskText = 'Повышенный риск'; }
+                
+                detailedHtml += `<div style="margin-bottom: 20px; padding: 15px; background: #f8f9ff; border-radius: 8px;"><div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;"><strong style="color: #333;">${categoryNames[cat]}</strong><span class="risk-indicator ${riskClass}">${riskText}</span></div><div style="background: #e0e0e0; height: 8px; border-radius: 4px; overflow: hidden;"><div style="width: ${pct}%; height: 100%; background: linear-gradient(90deg, #11998e, #38ef7d); border-radius: 4px;"></div></div><div style="text-align: right; margin-top: 5px; color: #666; font-size: 14px;">${pct}% — ${data.total}/${data.max} баллов</div></div>`;
+            }
+            
+            document.getElementById('detailedReview').innerHTML = detailedHtml;
+        }
+
+        function restartSurvey() {
+            currentQuestion = 0;
+            answers = new Array(questions.length).fill(null);
+            document.getElementById('results').classList.remove('active');
+            document.getElementById('intro').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
